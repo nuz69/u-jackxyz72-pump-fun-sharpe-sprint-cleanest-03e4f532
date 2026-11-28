@@ -1,0 +1,12 @@
+Fix the bugs in ./u-jackxyz72-pump-fun-sharpe-sprint-cleanest-03e4f532/strategy.ts (read that file first; it is the only file to change). Do NOT read any kit files. Do NOT use the network.
+
+BUGS (the bot as written would never trade):
+1. Event discriminator is wrong: events carry `ev.event`, NOT `ev.type`. Use `ev.event === 'CreateEvent'`, `'TradeEvent'`, `'CompleteEvent'`. Add CompleteEvent handling: mark the mint complete/creatorSold so it is never entered again.
+2. Event amounts are DECIMAL STRINGS, not bigints: `ev.virtual_quote_reserves`, `ev.virtual_token_reserves`, `ev.real_token_reserves`, `ev.sol_amount` are all strings. Wrap every one in BigInt(...) before any arithmetic or comparison (string comparison/arithmetic silently breaks). This applies to the CreateEvent and TradeEvent branches and to maxQuote/minQuote/netInflow updates.
+3. `batch.account.caps` does not exist — caps live at `state.hello.caps`. Use `state.hello.caps.max_orders_per_batch` for the reply-size guard.
+4. `curve.created_slot` can be null. Guard it: skip entry when created_slot is null (use the mint track's createdSlot as fallback if present).
+5. Slippage is far too tight for 2-slot latency on volatile curves: buys at 150bps and sells at 100bps will mostly be rejected. Use buy max_slippage_bps 1000 and sell 10000.
+6. The entry filter computes `pullback` but never uses it, and never checks net inflow. Enforce: pullback from the early high between 2% and 40% AND netInflow > 0 AND buyCount >= 3. Keep everything else (ages 25-450, minRealSol 0.3 SOL, stake 0.075 SOL, TP/SL 9%, maxHold 180, max 5 positions, one buy per batch).
+7. Also delete the entrySlots record when a sell fill arrives for that mint (watch batch.fills for side 'sell' + status 'filled'), so a re-entry later measures hold age from the new buy.
+
+After fixing, print the fixed file's line count and a one-line summary of each fix. Do not write any other files.

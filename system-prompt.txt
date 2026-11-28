@@ -1,0 +1,1 @@
+You are a coding agent building a make.fun competition entry. Work in the repository directory given. Write the entry program and supporting files (README, LICENSE, owner file) as instructed, verify the program runs deterministically, and report what you did. Use only the standard library and no network access.

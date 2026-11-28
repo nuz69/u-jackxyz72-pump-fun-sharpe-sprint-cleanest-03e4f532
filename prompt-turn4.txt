@@ -1,0 +1,9 @@
+Final tuning for ./u-jackxyz72-pump-fun-sharpe-sprint-cleanest-03e4f532/strategy.ts and README.md. Read both files first. Do NOT read any kit files. Do NOT use the network.
+
+PARAMETER SWEEP RESULTS (24h dev window, local simulator): the age window is what matters — older coins bleed far less. Default (age 40-200, TP15/SL6/hold60): net -1.12 SOL, dd 0.113. Age 100-150 (same exits): net -0.36 SOL, dd 0.039. Age 150-300: -0.37. Age 200-400: -0.37. Age 100-150 with TP10/SL12/hold120: net -0.30 SOL, dd 0.036, 217 trips, 66 wins (30%), 166 coins, 434 fills — the best cell, and its neighbours are nearly as good, so it is a flat region, not a sharp peak.
+
+CHANGES:
+1. In strategy.ts DEFAULT_PARAMS only, set: minAge 100, maxAge 150, takeProfitBps 1000, stopLossBps 1200, maxHoldSlots 120. Leave every other param and all logic unchanged.
+2. In README.md, replace the strategy summary with an accurate one (survivor dip-scalper: enter only age 100-150 slots, real SOL >= 1.0, pullback 3-25% with returning buy flow, stake 0.05 SOL, partial TP at +10%, trailing stop, hard stop -12%, time stop 120 slots, creator-sell exit) and add a "Dev-window backtest (24h)" section with these exact numbers: net -0.303 SOL, fills 434, coins 166, trips 217, wins 66, max drawdown 0.036, deterministic across two runs. Note the final is a fresh 6h window so dev numbers are a guide only.
+
+Print the new DEFAULT_PARAMS when done. Do not write any other files.

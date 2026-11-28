@@ -1,0 +1,11 @@
+Tune ./u-jackxyz72-pump-fun-sharpe-sprint-cleanest-03e4f532/strategy.ts using the backtest evidence below. Read that file first; it is the only file to change. Do NOT read any kit files. Do NOT use the network.
+
+BACKTEST (24h dev window): net -2.34 SOL, fills 2503, coins 298, trips 1253, wins 365 (29% win rate), maxDD 0.235, deterministic YES. Diagnosis: symmetric TP/SL 9%/9% with ~2.8% round-trip fee drag needs a ~65% win rate to break even — impossible at 29%. The bot also bleeds by holding up to 180 slots and by entering too many marginal coins (1253 trips). Rejects are free (rejected orders pay nothing), ignore them — EXCEPT duplicate sells: the bot re-sends a sell every batch while shouldExit stays true, because it never checks pending sells.
+
+CHANGES (all in strategy.ts):
+1. Pending-sell guard: never send a sell for a mint that already has a sell pending (check state.pending). This stops duplicate sells.
+2. Asymmetric exits: takeProfitBps 900 -> 1500 (15%), stopLossBps 900 -> 600 (6%), maxHoldSlots 180 -> 60. Add a trailing stop: track each position's best net value; once up >= 800bps over cost, exit if value falls >= 400bps below that best. Add partial take-profit: when a position first reaches +1000bps over cost, sell HALF its tokens (once per position) and keep holding the rest under the trailing stop / hard stop / time stop.
+3. Stricter, bigger entries: minRealSol 300000000n -> 1000000000n (1.0 SOL — this also guarantees the 1%-of-reserve buy cap is >= 0.01 SOL, so every round trip counts toward the 20-mint guardrail), stakeLamports 75000000n -> 50000000n (0.05 SOL), entry age 25-450 -> 40-200 slots, buyCount >= 3 -> >= 5, netInflow > 0 -> >= 500000000n (0.5 SOL), pullback 2-40% -> 3-25%.
+4. Keep maxPositions 5, one buy per batch, creator-sold exit, complete-curve handling.
+
+After editing, print the new DEFAULT_PARAMS and a one-line summary of each change. Do not write any other files.
